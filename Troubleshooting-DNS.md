@@ -73,4 +73,15 @@ Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc d
 ### Proposition de solution
 - ***Modification du fichier résolveur:*** On va modifier le fichier named.conf du résolveur pour qu'il forwarde les requetes de formation.lab vers le soa. On va donc y ajouter ceci. On va ensuite redémarrer le resolver.
 <br><img width="352" alt="Capture d’écran 2023-12-14 à 18 45 23" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/24dc58a6-2dba-4172-8305-e649d7a0b0d2">
+- ***Ping:*** Pour vérifier si ca marche on va tout simplement faire un ping vers www.formation.lab et on peut voir que ca fonctionne désormais!
+<br><img width="683" alt="Capture d’écran 2023-12-14 à 18 48 07" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/65bc87c3-0a73-4a62-bd1f-b4fe548aed53">
+- ***nslookup:*** Pour confirmer cela on va faire un nslookup vers www.formation.lab et on peut voir que ca nous renvoie bien l'addresse ip cette fois ci ou est localisé le site
+<br><img width="418" alt="Capture d’écran 2023-12-14 à 18 57 04" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/88f81f10-afdf-439f-b0ac-3cf0a80c9e45">
+- ***Wireshark:*** Pour dernière vérification on va voir ce que nous dit wireshark maintenant quand on fait une requete vers le site. 
+<br><img width="1305" alt="Capture d’écran 2023-12-14 à 18 59 32" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/09145d2b-dc2a-4755-a9ac-d2a4e3d942e6">
+<br><img width="547" alt="Capture d’écran 2023-12-14 à 19 02 29" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/c1bcf933-5858-4d13-8398-0296c2074e15">
+<br> On peut voir que cette fois-ci le dns trouve bien l'url et nous renvoie bien l'ip du site.
+
+
+
 
