@@ -53,6 +53,14 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br><img width="451" alt="Capture d’écran 2023-12-14 à 16 33 20" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/b77fabbf-97d2-41dc-bfd7-142fef7dcc8e">
 <br> On peut voir que ca ne fonctionne pas car la requete passe bien par le dns mais nous retourne qu'il ne trouve pas le site.
 - ***fichier soa:*** On va aller voir dans les fichiers du soa si le fichier de zone forward pour le site www.formation.lab existe et si il est bien configuré ainsi que dans le fichier named.conf pour voir si la zone a été bien configuré.
+<br><img width="377" alt="Capture d’écran 2023-12-14 à 16 58 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/0a4265f1-f9e5-45a8-a8f1-cf656835a5e3">
+<br><img width="651" alt="Capture d’écran 2023-12-14 à 17 01 00" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/9a04d0a2-7e63-4bf0-b913-becfd2573821">
+<br>On peut voir que les fichiers sont bien configurer. La zone formation.lab existe donc bien et que le serveur la gère bien en tant que "Master"
+
+- ***dig:*** On va donc essayer un dig mais en passant par l'addresse ip du soa. Pour rappel Cette commande permet d'interroger les serveurs de noms de domaine (DNS) pour divers types d'informations liées au DNS. On va donc faire un dig @192.168.0.2 www.formation.lab 
+<br><img width="643" alt="Capture d’écran 2023-12-14 à 17 14 38" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/f5eb20b7-1e30-4bda-8dfe-519986e1efc4">
+<br>On peut voir que ca fonctionne et qu'on a bien une réponse quand on passe par le soa.
 
 ### Description du problème 
-<br> On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site.
+<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
+### Proposition de solution
