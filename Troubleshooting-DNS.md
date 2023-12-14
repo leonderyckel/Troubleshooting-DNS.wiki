@@ -39,3 +39,20 @@ On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et q
 
 - ***Wireshark:*** Petite confirmation avec wireshark qui cette fois ci transmet bien les informations concernant le dns (Domain Name Server) ce qui confirme que le probleme venait bien de là 
 <br><img width="1030" alt="Capture d’écran 2023-12-14 à 14 21 40" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/a1bc2ae5-01e6-4326-b7c7-8640d961555e">
+
+# Scénario 2
+Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, mais ne peut plus travailler sur le site intranet de l'entreprise.  
+
+### Collecte des symptômes/Outils utilisé
+- On va d'abord activer le dhcp pour que le poste client puisse avoir une adresse ip et ensuite on va activer les services dns (résolveur et soa)
+
+- On va réutiliser les commandes du scénario 1 et on voit que celle-ci fonctionne dans tous les cas précédents.
+- Nous allons maintenant faire un ping sur www.formation.lab et on voit que cela ne fonctionne pas mais le problème ne peut pas etre le meme que celui qu'on avait dans le cas1 car le ping sur www.google.com marche donc client-1 a bien recu les informations du dns. Le problème vient donc bien seulement de l'url www.formation.lab.
+<br><img width="470" alt="Capture d’écran 2023-12-14 à 16 24 56" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/4d9d8e03-f9d9-485b-aa3b-f7d834c67fd3">
+- ***nslookup:*** On va essayer un nslookup www.formation.lab pour voir si on peut recevoir l'adresse ip du site. Nslookup permet d'interroger le serveur dns et de récupérer l'addresse ip d'un site à partir d'un url et inversement avec une requete Dns inverse ou on va donner l'addresse ip et recevoir en retour le nom du site. 
+<br><img width="451" alt="Capture d’écran 2023-12-14 à 16 33 20" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/b77fabbf-97d2-41dc-bfd7-142fef7dcc8e">
+<br> On peut voir que ca ne fonctionne pas car la requete passe bien par le dns mais nous retourne qu'il ne trouve pas le site.
+- ***fichier soa:*** On va aller voir dans les fichiers du soa si le fichier de zone forward pour le site www.formation.lab existe et si il est bien configuré ainsi que dans le fichier named.conf pour voir si la zone a été bien configuré.
+
+### Description du problème 
+<br> On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site.
