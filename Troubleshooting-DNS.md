@@ -17,12 +17,12 @@ On peut constater que le ping ne veut meme pas se lancer sur www.google.com car 
 On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et qu'on a bien reçu une réponse. <br>
 --> On peut donc déduire que le DNS fonctionne mais que le poste client-1 n'a pas connaissance de celui ci sans qu'on lui précise.
 
-- **dhclient -r/dhclient/Wireshark** : Pour voir si le poste client-1 recoit ou non les informations concernant l'addresse ip du resolveur dns de la part du dhcp, nous allons utiliser la commande dhclient -r pour libèrer ce que le dhcp lui a asssigné donc son ip et ensuite on va refaire une demande avec dhclient et on va analyser ce qui se passe dans wireshark.
+- **dhclient -r/dhclient/Wireshark** : Pour voir si le poste client-1 recoit ou non les informations concernant l'addresse ip du resolveur dns de la part du dhcp, nous allons utiliser la commande dhclient -r pour libèrer ce que le dhcp lui a asssigné donc son ip et ensuite on va refaire une demande avec dhclient et on va analyser ce qui se passe dans wireshark. Wireshark permet d'analyser les différents paquets envoyer sur une interface réseau. On va utiliser wireshark au niveau du dhcp pour voir le fonctionnement de celui-ci et plus particulièrement si il donne des informations sur le dns.
 <br><img width="317" alt="Capture d’écran 2023-12-14 à 12 11 35" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/12197bba-3a54-436b-bf82-d652f963a03c">
 <br><img width="1362" alt="Capture d’écran 2023-12-14 à 12 13 50" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/729ba23b-a4ce-4be9-853c-c186b9fbcedf">
 <br><img width="964" alt="Capture d’écran 2023-12-14 à 14 24 40" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/c39ae0b4-7303-4ffd-951c-e107eaa88bb4">
 
-<br> En analysant les différentes traces wireshark on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
+<br> En analysant les différentes traces wireshark (DORA) on voit que le dhcp fonctionne correctement, il y a bien un relaese,un discover, une offer, une request et un ack. Néanmoins, on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
 
 ### Description du problème 
 <br> Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns. Le poste client ne peut donc pas naviguer sur internet car la conversion d'url en addresse ip ne peut pas marcher vu qu'il ne passe par le dns qu'il ne connait pas.
@@ -59,8 +59,11 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 
 - ***dig:*** On va donc essayer un dig mais en passant par l'addresse ip du soa. Pour rappel Cette commande permet d'interroger les serveurs de noms de domaine (DNS) pour divers types d'informations liées au DNS. On va donc faire un dig @192.168.0.2 www.formation.lab 
 <br><img width="643" alt="Capture d’écran 2023-12-14 à 17 14 38" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/f5eb20b7-1e30-4bda-8dfe-519986e1efc4">
-<br>On peut voir que ca fonctionne et qu'on a bien une réponse quand on passe par le soa.
+<br>On peut voir que ca fonctionne et qu'on a bien une réponse quand on passe par le soa. 
 
 ### Description du problème 
-<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
+<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. En effet lorsque l'on fait un dig avec l'addresse ip du soa sur www.formation.lab on recoit bien une réponse.
+Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
+
 ### Proposition de solution
+- ***Modification du fichier résolveur:*** 
