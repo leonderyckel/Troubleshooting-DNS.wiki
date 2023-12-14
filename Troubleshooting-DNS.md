@@ -1,20 +1,35 @@
 # Scénario 1
 Problème:  L'employé occupant le poste "Client-1" se plaint de ne plus pouvoir naviguer sur Internet depuis la dernière mise à jour du réseau.  
-### Outils utilisé
+### Collecte des symptômes/Outils utilisé
 - On va d'abord activer le dhcp pour que le poste client puisse avoir une adresse ip et ensuite on va activer les services dns (résolveur et soa)
-- **ip a/Ifconfig**: Normalement le dhcp devrait assigner une adresse ip au client et on va pouvoir verifier avec un ip a ou un Ifconfig sur le poste client que c'est bien le cas. Ces commandes peuvent être utilisée pour afficher l'état actuel et les caractéristiques des interfaces réseau de notre appareil. Dans notre cas on veut voir si notre poste client a bien recu et une adresse ip du dhcp et si oui laquelle (Dans le cas d'un ip a nous nous intéresserons à l'interface eth0 car c'est celle-ci qui est utilisé pour les communications avec d'autres appareils). 
+- **ip a/Ifconfig**: Normalement le dhcp devrait assigner une adresse ip au client et on va pouvoir verifier cela avec un ip a ou un Ifconfig sur le poste client que c'est bien le cas. Ces commandes peuvent être utilisée pour afficher l'état actuel et les caractéristiques des interfaces réseau de notre appareil. Dans notre cas on veut voir si notre poste client a bien recu et une adresse ip du dhcp et si oui laquelle (Dans le cas d'un ip a nous nous intéresserons à l'interface eth0 car c'est celle-ci qui est utilisé pour les communications avec d'autres appareils). 
 <br><img width="723" alt="Capture d’écran 2023-12-13 à 14 42 10" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/fb1b2f3e-ffa8-4a83-af2f-3f44c1931c9f">
 <br><img width="726" alt="Capture d’écran 2023-12-13 à 14 47 13" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/573ae471-62cb-4e6a-ba38-60156249d1cf">
-<br>On peut voir que lorsque on utilise les 2 commandes, elles nous retournent ce qui nous interresse ici, l'adresse ip de notre poste client qui est donc 192.168.0.13 <br>
+<br>On peut voir que lorsque on utilise les 2 commandes, elles nous retournent ce qui nous intéresse ici, l'adresse ip de notre poste client qui est donc 192.168.0.13 <br>
 <br>
 
 - **ping**: La commande ping sert à vérifier la connectivité réseau entre deux hôtes du meme réseau ou non. Etant donné que l'employe se plaint de ne plus pouvoir naviguer sur internet on va essayer de voir cela en faisant un ping depuis la machine client sur l'url www.google.com, ensuite sur l'adresse ip de google donc 8.8.8.8 et enfin sur l'adresse ip du résolveur.<br>
 <img width="613" alt="Capture d’écran 2023-12-13 à 15 11 56" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/58c0b23c-9c74-48af-8597-2e77dc498f5a"> <br>
 On peut constater que le ping ne veut meme pas se lancer sur www.google.com car il y a un problème dans la résolution du nom. Ce qui est un très bon indicateur du problème!! Ensuite on peut voir que le ping sur google mais via l'addresse ip fonctionne ainsi que le ping sur une machine du meme reseau. --> on peut donc en déduire que le problème viens surement du dns car le ping vers une adresse ip marche mais pas le ping vers un url.
 
-- **dig**: Cette commande permet d'interroger les serveurs de noms de domaine (DNS) pour divers types d'informations liées au DNS. On va en quelque sorte forcer la requete à passer par le dns en précisant son adresse ip  en utilisant depuis la machine client dig @192.168.0.1 www.google.com. <br>
+- **dig**: Cette commande permet d'interroger les serveurs de noms de domaine (DNS) pour divers types d'informations liées au DNS. On va en quelque sorte forcer la requete à passer par le dns en précisant son adresse ip. On va l'utiliser depuis la machine client avec un **dig @192.168.0.1 www.google.com.** donc l'adresse ip du résolveur et l'url www.google.com qui ne fonctionnait pas lors d'un simple ping.<br>
 <br><img width="644" alt="Capture d’écran 2023-12-13 à 16 44 16" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/dcbdf955-0130-41cb-ab1b-de134c94bf0b"> <br>
-On peut constater que cette fois ci ca marche et qu'on a bien recu une réponse.
+On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et qu'on a bien reçu une réponse. <br>
+--> On peut donc déduire que le DNS fonctionne mais que le poste client-1 n'a pas connaissance de celui ci sans qu'on lui précise.
+
+- **dhclient -r/dhclient/Wireshark** : Pour voir si le poste client-1 recoit ou non les informations concernant l'addresse ip du resolveur dns de la part du dhcp, nous allons utiliser la commande dhclient -r pour libèrer ce que le dhcp lui a asssigné donc son ip et ensuite on va refaire une demande avec dhclient et on va analyser ce qui se passe dans wireshark.
+<br><img width="317" alt="Capture d’écran 2023-12-14 à 12 11 35" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/12197bba-3a54-436b-bf82-d652f963a03c">
+<br><img width="1362" alt="Capture d’écran 2023-12-14 à 12 13 50" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/729ba23b-a4ce-4be9-853c-c186b9fbcedf">
+<br> En analysant les différentes traces wireshark on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
+
+### Description du problème 
+
+<br> Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns.
 
 
+### Proposition de solution
+- ***Modifification du fichier dhcpd.conf:***
+<br><img width="523" alt="Capture d’écran 2023-12-14 à 14 01 13" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/34abe6a5-57ba-4ab8-be09-661e80a50918">
+<br><img width="669" alt="Capture d’écran 2023-12-14 à 13 59 55" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/818119fc-8cce-4c2f-8bbb-8bc12eb1413c">
+<br><img width="721" alt="Capture d’écran 2023-12-14 à 14 00 30" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79b5ea51-c35a-4620-9ade-d344585088ff">
 
