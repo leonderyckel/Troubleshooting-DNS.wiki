@@ -20,6 +20,8 @@ On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et q
 - **dhclient -r/dhclient/Wireshark** : Pour voir si le poste client-1 recoit ou non les informations concernant l'addresse ip du resolveur dns de la part du dhcp, nous allons utiliser la commande dhclient -r pour libèrer ce que le dhcp lui a asssigné donc son ip et ensuite on va refaire une demande avec dhclient et on va analyser ce qui se passe dans wireshark.
 <br><img width="317" alt="Capture d’écran 2023-12-14 à 12 11 35" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/12197bba-3a54-436b-bf82-d652f963a03c">
 <br><img width="1362" alt="Capture d’écran 2023-12-14 à 12 13 50" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/729ba23b-a4ce-4be9-853c-c186b9fbcedf">
+<br><img width="964" alt="Capture d’écran 2023-12-14 à 14 24 40" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/c39ae0b4-7303-4ffd-951c-e107eaa88bb4">
+
 <br> En analysant les différentes traces wireshark on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
 
 ### Description du problème 
@@ -28,8 +30,13 @@ On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et q
 
 
 ### Proposition de solution
-- ***Modifification du fichier dhcpd.conf:***
+- ***Modifification du fichier dhcpd.conf:*** Suite à tous ce qu'on a pu constater avant on va donc aller dans le fichier /etc/dhcp/dhcpd.conf du dhcp et on va ajouter la ligne option domain-name-servers 192.168.0.1; qui va spécifier le serveur dns avec son addresse ip. Cela va permettre au dhcp de donner ces informations au poste client1.
 <br><img width="523" alt="Capture d’écran 2023-12-14 à 14 01 13" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/34abe6a5-57ba-4ab8-be09-661e80a50918">
+
+- ***test du ping www.google.com:*** Après avoir relancer le dhcp. On va tester de faire le ping www.google.com qui ne fonctionnait pas avant cette modification et on peut voir que ca marche. Le poste client a donc bien accès au dns désormais.
 <br><img width="669" alt="Capture d’écran 2023-12-14 à 13 59 55" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/818119fc-8cce-4c2f-8bbb-8bc12eb1413c">
+- ***test du links www.google.com:*** Pour etre sur que tout fonctionne bien on va faire un links sur www.google.com. Links permet d'ouvrir la page web depuis son url en ligne de commande. On voit bien que tout marche correctement et que les problèmes lié au poste client 1 de ne plus pouvroir naviguer sur internet ont été réglé!
 <br><img width="721" alt="Capture d’écran 2023-12-14 à 14 00 30" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79b5ea51-c35a-4620-9ade-d344585088ff">
 
+- ***Wireshark:*** Petite confirmation avec wireshark qui cette fois ci transmet bien les informations concernant le dns (Domain Name Server) ce qui confirme que le probleme venait bien de là 
+<br><img width="1030" alt="Capture d’écran 2023-12-14 à 14 21 40" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/a1bc2ae5-01e6-4326-b7c7-8640d961555e">
