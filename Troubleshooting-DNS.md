@@ -25,8 +25,7 @@ On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et q
 <br> En analysant les différentes traces wireshark on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
 
 ### Description du problème 
-
-<br> Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns.
+<br> Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns. Le poste client ne peut donc pas naviguer sur internet car la conversion d'url en addresse ip ne peut pas marcher vu qu'il ne passe par le dns qu'il ne connait pas.
 
 
 ### Proposition de solution
