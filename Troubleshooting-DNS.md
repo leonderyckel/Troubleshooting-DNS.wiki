@@ -53,7 +53,10 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 - ***nslookup:*** On va essayer un nslookup www.formation.lab pour voir si on peut recevoir l'adresse ip du site. Nslookup permet d'interroger le serveur dns et de récupérer l'addresse ip d'un site à partir d'un url et inversement avec une requete Dns inverse ou on va donner l'addresse ip et recevoir en retour le nom du site. 
 <br><img width="451" alt="Capture d’écran 2023-12-14 à 16 33 20" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/b77fabbf-97d2-41dc-bfd7-142fef7dcc8e">
 <br> On peut voir que ca ne fonctionne pas car la requete passe bien par le dns mais nous retourne qu'il ne trouve pas le site.
-- ***Wireshark:*** Pour voir plus précisement ce qu'il se passe on va analyser la trace wireshark sur le résolveur lors du nslookup
+- ***Wireshark:*** Pour voir plus précisement ce qu'il se passe on va analyser la trace wireshark sur le résolveur lors du nslookup.
+<br><img width="1344" alt="Capture d’écran 2023-12-14 à 18 29 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/fce790b4-1a85-4181-a63d-f3676e0dba46">
+<br> On peut voir dans wireshark que le serveur dns ne trouve pas de nom www.formation.lab dans son fichier de configuration.
+
 - ***fichier soa:*** On va aller voir dans les fichiers du soa si le fichier de zone forward pour le site www.formation.lab existe et si il est bien configuré ainsi que dans le fichier named.conf pour voir si la zone a été bien configuré.
 <br><img width="377" alt="Capture d’écran 2023-12-14 à 16 58 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/0a4265f1-f9e5-45a8-a8f1-cf656835a5e3">
 <br><img width="651" alt="Capture d’écran 2023-12-14 à 17 01 00" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/9a04d0a2-7e63-4bf0-b913-becfd2573821">
@@ -68,4 +71,6 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
 
 ### Proposition de solution
-- ***Modification du fichier résolveur:*** 
+- ***Modification du fichier résolveur:*** On va modifier le fichier named.conf du résolveur pour qu'il forwarde les requetes de formation.lab vers le soa. On va donc y ajouter ceci. On va ensuite redémarrer le resolver.
+<br><img width="352" alt="Capture d’écran 2023-12-14 à 18 45 23" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/24dc58a6-2dba-4172-8305-e649d7a0b0d2">
+
