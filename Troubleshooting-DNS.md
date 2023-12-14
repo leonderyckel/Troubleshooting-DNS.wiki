@@ -1,3 +1,4 @@
+Léon de Ryckel 13/12/2023 2TL2
 # Scénario 1
 Problème:  L'employé occupant le poste "Client-1" se plaint de ne plus pouvoir naviguer sur Internet depuis la dernière mise à jour du réseau.  
 ### Collecte des symptômes/Outils utilisé
@@ -52,6 +53,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 - ***nslookup:*** On va essayer un nslookup www.formation.lab pour voir si on peut recevoir l'adresse ip du site. Nslookup permet d'interroger le serveur dns et de récupérer l'addresse ip d'un site à partir d'un url et inversement avec une requete Dns inverse ou on va donner l'addresse ip et recevoir en retour le nom du site. 
 <br><img width="451" alt="Capture d’écran 2023-12-14 à 16 33 20" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/b77fabbf-97d2-41dc-bfd7-142fef7dcc8e">
 <br> On peut voir que ca ne fonctionne pas car la requete passe bien par le dns mais nous retourne qu'il ne trouve pas le site.
+- ***Wireshark:*** Pour voir plus précisement ce qu'il se passe on va analyser la trace wireshark sur le résolveur lors du nslookup
 - ***fichier soa:*** On va aller voir dans les fichiers du soa si le fichier de zone forward pour le site www.formation.lab existe et si il est bien configuré ainsi que dans le fichier named.conf pour voir si la zone a été bien configuré.
 <br><img width="377" alt="Capture d’écran 2023-12-14 à 16 58 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/0a4265f1-f9e5-45a8-a8f1-cf656835a5e3">
 <br><img width="651" alt="Capture d’écran 2023-12-14 à 17 01 00" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/9a04d0a2-7e63-4bf0-b913-becfd2573821">
