@@ -67,7 +67,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br>On peut voir que ca fonctionne et qu'on a bien une réponse quand on passe par le soa. 
 
 ### Description du problème 
-<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver l'addresse ip de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. En effet lorsque l'on fait un dig avec l'addresse ip du soa sur www.formation.lab on recoit bien une réponse.
+<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver le nom de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. En effet lorsque l'on fait un dig avec l'addresse ip du soa sur www.formation.lab on recoit bien une réponse.
 Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
 
 ### Proposition de solution
@@ -88,10 +88,22 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 ### Collecte des symptômes/Outils utilisé
 - On va d'abord activer le dhcp pour que le poste client puisse avoir une adresse ip et ensuite on va activer les services dns (résolveur et soa)
 -les commandes utilisé précédemment: on voit que tout marche sauf quand on fait une requete vers formation.lab
--***Wireshark:*** on va faire un nslookup www.formation.lab et voir ce qu'il se passe dans ce cas-ci (dans le scénario 2 wireshark disait qu'il ne trouvait pas www.formation.lab).
+-***Wireshark/Nslookup:*** on va faire un nslookup www.formation.lab et voir ce qu'il se passe dans ce cas-ci (dans le scénario 2 wireshark disait qu'il ne trouvait pas www.formation.lab).
 <br><img width="1260" alt="Capture d’écran 2023-12-15 à 14 50 58" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/3d31d536-f560-4016-b77d-4eb78a1158a1">
-<br> Ici on voit que le dns a bien accès à l'url www.formation.lab et le connais. On peut voir qu'il y a bien 4 paquets et que le resolveur forward bien la requete vers le soa: source 192.168.01 (résolveur) vers 192.168.0.2 (soa) et inversément. Le problème est que le soa (192.168.0.2) dit au resolveur (192.168.0.1) que qu'il y a un probleme dans le serveur www.formation.lab. 
+<br> Ici on voit que le dns connais l'url www.formation.lab et frowarde bien la requete vers le soa. On peut voir qu'il y a bien 4 paquets : client-1 vers le résolveur, résolveur(192.168.01)  vers soa (192.168.0.2) et inversément. Le problème est que le soa (192.168.0.2) dit au resolveur (192.168.0.1) qu'il y a un probleme dans le serveur www.formation.lab. On peut donc en déduire que le problème vient du soa.
+-***Soa:*** quand on démarre le soa avec la commande nemed-g on peut voir qu'il y a un problème
+<br><img width="711" alt="Capture d’écran 2023-12-15 à 16 36 16" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/2ba6c81c-624d-4a24-baa8-f200e39f0c6a">
+<br> On peut voir que la zone formation.lab ne se charge pas à cause d'erreurs. Il y a un probleme d'enregistrement d'adresse, le nom d'hote du serveur ne peut donc pas etre résolu comme une addresse. Cela confirme ce que Wireshark nous disait ci-dessus.
+<br> Suite à cette erreur on va aller voir dans les fichiers du soa et on voit que le fichier de zone forward existe bel et bien on va donc aller regarder dans le named.conf du soa pour voir si celui-ci est bien référence et on voit que c'est le cas. Le problème ne peut donc pas venir de là.
+<br><img width="482" alt="Capture d’écran 2023-12-15 à 16 46 15" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/1ee996af-6ca9-43eb-aa25-8de3e2393947">
 
+### Description du problème 
 
+<br>Suite au diagnostic ci-dessus, on comprend que le probème vient clairement du soa et en particulier du fichier de zone forward qui est mal configuré. Les requêtes ne peuvent donc pas marcher.
+<br><img width="610" alt="Capture d’écran 2023-12-15 à 16 42 42" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79e6fd8a-37b4-46e2-a0af-4126f4eb11f9">
 
+### Proposition de solution
+-***Modification du fichier:*** On va donc corriger le fichier formation.lab afin qu'il puisse fonctionner. On va rajouter un point après le soa.formation.lab. car celui ci indique que le domaine est un nom de domaine absolu et que le dns ne doit pas le modifier.
+<br><img width="622" alt="Capture d’écran 2023-12-15 à 17 15 38" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/549fe963-2764-4908-91e7-317e9cad28b8">
+Ensuite, on va relancer le soa et on voit que cette fois-ci il se charge sans erreur.
 
