@@ -55,7 +55,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br> On peut voir que ca ne fonctionne pas car la requete passe bien par le dns mais nous retourne qu'il ne trouve pas le site.
 - ***Wireshark:*** Pour voir plus précisement ce qu'il se passe on va analyser la trace wireshark sur le résolveur lors du nslookup.
 <br><img width="1344" alt="Capture d’écran 2023-12-14 à 18 29 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/fce790b4-1a85-4181-a63d-f3676e0dba46">
-<br> On peut voir dans wireshark que le serveur dns ne trouve pas de nom www.formation.lab dans son fichier de configuration.
+<br> On peut voir dans wireshark que le serveur dns ne trouve pas de nom www.formation.lab dans son fichier de configuration. Il y donc un probleme car on voit seulement deux paquets: un du poste client au resolveur et un du resolveur au client. Cela veut dire que le dns ne fais aucune requete supplémentaire pour essayer de trouver ce qu'on recherche et renvoie donc qu'il ne connait pas ce nom.
 
 - ***fichier soa:*** On va aller voir dans les fichiers du soa si le fichier de zone forward pour le site www.formation.lab existe et si il est bien configuré ainsi que dans le fichier named.conf pour voir si la zone a été bien configuré.
 <br><img width="377" alt="Capture d’écran 2023-12-14 à 16 58 49" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/0a4265f1-f9e5-45a8-a8f1-cf656835a5e3">
@@ -77,10 +77,20 @@ Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc d
 <br><img width="683" alt="Capture d’écran 2023-12-14 à 18 48 07" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/65bc87c3-0a73-4a62-bd1f-b4fe548aed53">
 - ***nslookup:*** Pour confirmer cela on va faire un nslookup vers www.formation.lab et on peut voir que ca nous renvoie bien l'addresse ip cette fois ci ou est localisé le site
 <br><img width="418" alt="Capture d’écran 2023-12-14 à 18 57 04" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/88f81f10-afdf-439f-b0ac-3cf0a80c9e45">
-- ***Wireshark:*** Pour dernière vérification on va voir ce que nous dit wireshark maintenant quand on fait une requete vers le site. 
+- ***Wireshark:*** Pour dernière vérification on va voir ce que nous dit wireshark maintenant quand on fait un nslookup depuis le poste client vers le site. On peut voir maintenant qu'il a bien 4 paquets et donc qu'en plus de celui entre le poste client et le resolveur, le, resolveur forwarde bien la requete vers le soa: source 192.168.01 (résolveur) vers 192.168.0.2 (soa) et inversement.
 <br><img width="1305" alt="Capture d’écran 2023-12-14 à 18 59 32" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/09145d2b-dc2a-4755-a9ac-d2a4e3d942e6">
 <br><img width="547" alt="Capture d’écran 2023-12-14 à 19 02 29" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/c1bcf933-5858-4d13-8398-0296c2074e15">
 <br> On peut voir que cette fois-ci le dns trouve bien l'url et nous renvoie bien l'ip du site.
+
+# Scénario 3
+Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, mais ne peut plus travailler sur le site intranet de l'entreprise.  
+
+### Collecte des symptômes/Outils utilisé
+- On va d'abord activer le dhcp pour que le poste client puisse avoir une adresse ip et ensuite on va activer les services dns (résolveur et soa)
+-les commandes utilisé précédemment: on voit que tout marche sauf quand on fait une requete vers formation.lab
+-***Wireshark:*** on va faire un nslookup www.formation.lab et voir ce qu'il se passe dans ce cas-ci (dans le scénario 2 wireshark disait qu'il ne trouvait pas www.formation.lab).
+<br><img width="1260" alt="Capture d’écran 2023-12-15 à 14 50 58" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/3d31d536-f560-4016-b77d-4eb78a1158a1">
+<br> Ici on voit que le dns a bien accès à l'url www.formation.lab et le connais. On peut voir qu'il y a bien 4 paquets et que le resolveur forward bien la requete vers le soa: source 192.168.01 (résolveur) vers 192.168.0.2 (soa) et inversément. Le problème est que le soa (192.168.0.2) dit au resolveur (192.168.0.1) que qu'il y a un probleme dans le serveur www.formation.lab. 
 
 
 
