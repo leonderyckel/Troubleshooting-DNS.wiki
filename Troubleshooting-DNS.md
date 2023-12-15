@@ -23,11 +23,10 @@ On peut constater que cette fois ci ca marche, qu'on ne recoit pas d'erreur et q
 <br><img width="1362" alt="Capture d’écran 2023-12-14 à 12 13 50" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/729ba23b-a4ce-4be9-853c-c186b9fbcedf">
 <br><img width="964" alt="Capture d’écran 2023-12-14 à 14 24 40" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/c39ae0b4-7303-4ffd-951c-e107eaa88bb4">
 
-<br> En analysant les différentes traces wireshark (DORA) on voit que le dhcp fonctionne correctement, il y a bien un relaese,un discover, une offer, une request et un ack. Néanmoins, on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
+- En analysant les différentes traces wireshark (DORA) on voit que le dhcp fonctionne correctement, il y a bien un relaese,un discover, une offer, une request et un ack. Néanmoins, on voit qu'il n'y pas eu d'informations donné par le dhcp concernant le dns. Le poste client ne peut donc pas connaitre l'existence de celui-ci.
 
 ### Description du problème 
-<br> Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns. Le poste client ne peut donc pas naviguer sur internet car la conversion d'url en addresse ip ne peut pas marcher vu qu'il ne passe par le dns qu'il ne connait pas.
-
+- Avec tous les symptomes collecté nous pouvont déduire que le problème vient du fait que client-1 n'a pas connaissance du dns si on ne le lui précise pas comme on pourrait le faire avec un dig. Cela dit le dns fonctionne correctement. Le problème vient donc du dhcp qui ne donne pas d'informations au poste client-1 concernant le résolveur dns. Le poste client ne peut donc pas naviguer sur internet car la conversion d'url en addresse ip ne peut pas marcher vu qu'il ne passe par le dns qu'il ne connait pas.
 
 ### Proposition de solution
 - ***Modifification du fichier dhcpd.conf:*** Suite à tous ce qu'on a pu constater avant on va donc aller dans le fichier /etc/dhcp/dhcpd.conf du dhcp et on va ajouter la ligne option domain-name-servers 192.168.0.1; qui va spécifier le serveur dns avec son addresse ip. Cela va permettre au dhcp de donner ces informations au poste client1.
@@ -67,7 +66,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br>On peut voir que ca fonctionne et qu'on a bien une réponse quand on passe par le soa. 
 
 ### Description du problème 
-<br>On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver le nom de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. En effet lorsque l'on fait un dig avec l'addresse ip du soa sur www.formation.lab on recoit bien une réponse.
+- On peut remarquer que le problème survient seulement lors des requetes vers le site www.formation.lab. Le dns n'arrive pas à trouver le nom de ce site. Pourtant, la zone formation.lab existe bien et est bien référencé dans le soa. En effet lorsque l'on fait un dig avec l'addresse ip du soa sur www.formation.lab on recoit bien une réponse.
 Suite au diagnostic ci-dessus, je peux en déduire que le problème vient donc du resolveur qui ne référence pas la zone formation.lab et qui ne va donc pas forwarder les requêtes vers le soa.
 
 ### Proposition de solution
@@ -98,8 +97,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br><img width="482" alt="Capture d’écran 2023-12-15 à 16 46 15" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/1ee996af-6ca9-43eb-aa25-8de3e2393947">
 
 ### Description du problème 
-
-<br>Suite au diagnostic ci-dessus, on comprend que le probème vient clairement du soa et en particulier du fichier de zone forward qui est mal configuré. Les requêtes ne peuvent donc pas marcher.
+- Suite au diagnostic ci-dessus, on comprend que le probème vient clairement du soa et en particulier du fichier de zone forward qui est mal configuré. Les requêtes ne peuvent donc pas marcher.
 <br><img width="610" alt="Capture d’écran 2023-12-15 à 16 42 42" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79e6fd8a-37b4-46e2-a0af-4126f4eb11f9">
 
 ### Proposition de solution
