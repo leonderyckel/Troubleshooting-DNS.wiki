@@ -103,7 +103,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 ### Proposition de solution
 -***Modification du fichier:*** On va donc corriger le fichier formation.lab afin qu'il puisse fonctionner. On va rajouter un point après le soa.formation.lab. car celui ci indique que le domaine est un nom de domaine absolu et que le dns ne doit pas le modifier.
 <br><img width="622" alt="Capture d’écran 2023-12-15 à 17 15 38" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/549fe963-2764-4908-91e7-317e9cad28b8">
-Ensuite, on va relancer le soa et on voit que cette fois-ci il se charge sans erreur.
+Ensuite, on va relancer le soa et on voit que cette fois-ci il se charge sans erreur.<br>
 -***Ping:*** Pour confirmer que tout marche, on va faire un ping depuis le poste client vers www.formation.lab et on peut voir que ca marche!
 <br><img width="720" alt="Capture d’écran 2023-12-15 à 17 25 24" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/68c8566c-25d4-4457-b2c4-abe8abf832df">
 -***Nslookup:*** On va faire la meme chose avec nslookup www.formation.lab pour voir si on nous retourne bien l'adresse ip d'ou est localisé le site. Et on peut voir que tout est ok
