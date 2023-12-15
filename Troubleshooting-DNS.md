@@ -97,7 +97,7 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br><img width="482" alt="Capture d’écran 2023-12-15 à 16 46 15" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/1ee996af-6ca9-43eb-aa25-8de3e2393947">
 
 ### Description du problème 
-- Suite au diagnostic ci-dessus, on comprend que le problème vient clairement du soa et en particulier du fichier de zone forward qui est mal configuré. Les requêtes ne peuvent donc pas marcher.
+- Suite au diagnostic ci-dessus, on comprend que le problème vient clairement du soa et en particulier du fichier de zone forward qui est mal configuré. Les requêtes ne peuvent donc pas marcher et le client ne peut donc pas accéder à l'intranet car le fichier qui gère cela dans le soa est mal configuré.
 <br><img width="610" alt="Capture d’écran 2023-12-15 à 16 42 42" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79e6fd8a-37b4-46e2-a0af-4126f4eb11f9">
 
 ### Proposition de solution
