@@ -101,14 +101,14 @@ Problème: L'employé occupant le poste "Client-1" a bien accès à Internet, ma
 <br><img width="610" alt="Capture d’écran 2023-12-15 à 16 42 42" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/79e6fd8a-37b4-46e2-a0af-4126f4eb11f9">
 
 ### Proposition de solution
--***Modification du fichier:*** On va donc corriger le fichier formation.lab afin qu'il puisse fonctionner. On va rajouter un point après le soa.formation.lab. car celui ci indique que le domaine est un nom de domaine absolu et que le dns ne doit pas le modifier.
+- ***Modification du fichier:*** On va donc corriger le fichier formation.lab afin qu'il puisse fonctionner. On va rajouter un point après le soa.formation.lab. car celui ci indique que le domaine est un nom de domaine absolu et que le dns ne doit pas le modifier.
 <br><img width="622" alt="Capture d’écran 2023-12-15 à 17 15 38" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/549fe963-2764-4908-91e7-317e9cad28b8">
 <br>Ensuite, on va relancer le soa et on voit que cette fois-ci il se charge sans erreur.<br>
--***Ping:*** Pour confirmer que tout marche, on va faire un ping depuis le poste client vers www.formation.lab et on peut voir que ca marche!
+- ***Ping:*** Pour confirmer que tout marche, on va faire un ping depuis le poste client vers www.formation.lab et on peut voir que ca marche!
 <br><img width="720" alt="Capture d’écran 2023-12-15 à 17 25 24" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/68c8566c-25d4-4457-b2c4-abe8abf832df"><br>
--***Nslookup:*** On va faire la meme chose avec nslookup www.formation.lab pour voir si on nous retourne bien l'adresse ip d'ou est localisé le site. Et on peut voir que tout est ok
+- ***Nslookup:*** On va faire la meme chose avec nslookup www.formation.lab pour voir si on nous retourne bien l'adresse ip d'ou est localisé le site. Et on peut voir que tout est ok
 <br><img width="450" alt="Capture d’écran 2023-12-15 à 17 26 59" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/a824ed39-fa9d-4733-b4da-ca2300939c3c"><br>
--***Wireshark:*** On va anlayser ce qu'il se passe sur le résolveur quand on fait la commande ci-dessus. Et on peut voir que contraiment à ce qu'il se passe ci-dessus, le soa n'indique pas de problème dans le serveur.
+- ***Wireshark:*** On va anlayser ce qu'il se passe sur le résolveur quand on fait la commande ci-dessus. Et on peut voir que contraiment à ce qu'il se passe ci-dessus, le soa n'indique pas de problème dans le serveur.
 <br><img width="1297" alt="Capture d’écran 2023-12-15 à 17 29 51" src="https://github.com/leonderyckel/Troubleshooting-DNS/assets/147375760/9d725442-7dbc-4d4e-9f9a-bcc7497a5cf5">
 
 
